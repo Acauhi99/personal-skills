@@ -10,6 +10,9 @@ Use para quebrar Controllers/Services inchados, extrair camadas ou migrar compor
 5. **Gate:** rode `verify_dossier.py`. Cada `rule_id` (`R1..Rn`), `INV-*` e `ATK-*` deve estar coberto em `verification_plan[]`.
 6. **Execução segura:** garanta testes de caracterização verdes contra o código atual antes de refatorar, e rode os mesmos testes após a refatoração.
 
+## Diretriz de Verificação por Contratos
+Combine `behavior_example` para comprovar paridade dos caminhos concretos do legado na borda com `contract_property` para garantias universais e casos extremos da lógica extraída, garantindo que nenhuma simplificação afrouxe o contrato original. Use apenas os recursos já presentes no projeto, sem adicionar dependências.
+
 ## Blocos Obrigatórios no JSON
 ```json
 {

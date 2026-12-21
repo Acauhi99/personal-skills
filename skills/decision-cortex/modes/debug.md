@@ -9,6 +9,9 @@ Use para investigar bugs, incidentes, condições de corrida, divergência de da
 4. **Red Team:** questione se a hipótese confirmada explica 100% do sintoma ou se há uma causa raiz composta/efeito colateral secundário.
 5. **Gate:** rode `verify_dossier.py`. O `verification_plan[]` deve incluir um teste automatizado que reproduza o bug antes do fix.
 
+## Diretriz de Verificação por Contratos
+Exija um teste `behavior_example` que reproduza o contraexemplo exato do incidente antes do fix. Quando a causa raiz envolver fronteira de domínio, cálculo ou estado, exija também um `contract_property` cobrindo a família inteira de entradas equivalentes. Use apenas os recursos já presentes no projeto, sem adicionar dependências.
+
 ## Blocos Obrigatórios no JSON
 ```json
 {

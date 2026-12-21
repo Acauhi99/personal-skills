@@ -9,6 +9,9 @@ Use ao adicionar um novo comportamento em um sistema existente que compartilha t
 4. **Red Team:** ataque com cenários de rollout parcial, feature flag alternando estado, payloads antigos e retentativas duplicadas.
 5. **Gate:** rode `verify_dossier.py` antes de codar.
 
+## Diretriz de Verificação por Contratos
+Sempre que a feature introduzir ou alterar estados (`state_transition_matrix[]`), inclua itens `contract_property` em `verification_plan[]` validando tanto transições permitidas quanto rejeição segura de transições inválidas e entradas extremas. Use apenas os recursos já presentes no projeto, sem adicionar dependências.
+
 ## Blocos Obrigatórios no JSON
 ```json
 {

@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 
 VALID_MODES = {"architecture", "migration", "feature", "debug"}
+VALID_VERIFICATION_KINDS = {"contract_property", "type_or_static", "behavior_example"}
+CONTRACT_KINDS = {"contract_property", "type_or_static"}
 REQUIRED_AXES = ("direct_calls", "implicit_hooks", "shared_state", "tx_and_async", "contracts")
 BANNED_LAZY = {"todo", "tbd", "n/a", "none", "verificar depois", "nenhum", "-"}
 EVIDENCE_RE = re.compile(r"^([^:]+):(\d+)(?:-(\d+))?$")
@@ -18,8 +20,12 @@ def fail(errors: list[str]) -> None:
     sys.exit(1)
 
 
+def is_lazy(text: str) -> bool:
+    return not isinstance(text, str) or not text.strip() or text.strip().lower() in BANNED_LAZY
+
+
 def check_evidence(ref: str, root: Path, scope: str, errors: list[str], label: str) -> None:
-    cleaned = (ref or "").strip()
+    cleaned = (ref or "").strip() if isinstance(ref, str) else ""
     if not cleaned:
         errors.append(f"{label}: referência de evidência vazia")
         return
@@ -44,10 +50,6 @@ def check_evidence(ref: str, root: Path, scope: str, errors: list[str], label: s
         errors.append(
             f"{label}: intervalo {start}-{end} fora do limite real de '{rel_path}' ({total_lines} linhas)"
         )
-
-
-def is_lazy(text: str) -> bool:
-    return not text or text.strip().lower() in BANNED_LAZY
 
 
 def main() -> None:
@@ -98,7 +100,7 @@ def main() -> None:
         if scope != "greenfield" and is_lazy(axis_data.get("search_cmd", "")):
             errors.append(f"coupling_radar.{axis}: falta 'search_cmd' comprovando qual busca foi executada")
 
-    # 4. Sondas executáveis (não pode deixar suposição sem prova)
+    # 4. Sondas executáveis (nenhuma suposição sem prova)
     for idx, probe in enumerate(data.get("probes_executed", []), start=1):
         pid = probe.get("id", f"probes_executed[{idx}]")
         if probe.get("status") != "proven":
@@ -157,24 +159,51 @@ def main() -> None:
         if is_lazy(atk.get("resolution", "")):
             errors.append(f"{atk_id}: ataque do Red Team sem 'resolution' concreta")
 
-    # 7. Rastreabilidade completa no plano de verificação
+    # 7. Trava anti-afrouxamento de contratos (contract_waivers)
+    waived_ids: set[str] = set()
+    for idx, waiver in enumerate(data.get("contract_waivers", []), start=1):
+        wid = waiver.get("target_id", f"contract_waivers[{idx}]")
+        if waiver.get("approved_by_human") is not True:
+            errors.append(
+                f"contract_waivers[{idx}] ({wid}): proibido relaxar contrato sem 'approved_by_human': true"
+            )
+        if is_lazy(waiver.get("reason", "")):
+            errors.append(f"contract_waivers[{idx}] ({wid}): falta 'reason' justificando a alteração do contrato")
+        if waiver.get("target_id"):
+            waived_ids.add(waiver["target_id"])
+
+    # 8. Plano de verificação (contratos/propriedades + rastreabilidade)
     covered_ids: set[str] = set()
+    kind_counts: dict[str, int] = {}
     for idx, test in enumerate(data.get("verification_plan", []), start=1):
+        tid = test.get("id", f"verification_plan[{idx}]")
+        kind = test.get("kind")
+        if kind not in VALID_VERIFICATION_KINDS:
+            errors.append(
+                f"{tid}: campo 'kind' ausente ou inválido '{kind}'. Use um de: {sorted(VALID_VERIFICATION_KINDS)}"
+            )
+        else:
+            kind_counts[kind] = kind_counts.get(kind, 0) + 1
+            if kind in CONTRACT_KINDS and is_lazy(test.get("contract_spec", "")):
+                errors.append(
+                    f"{tid}: verificações do tipo '{kind}' exigem 'contract_spec' descrevendo a garantia universal (requires/ensures/totalidade)"
+                )
         if is_lazy(test.get("check", "")):
-            errors.append(f"verification_plan[{idx}]: campo 'check' vazio ou genérico")
+            errors.append(f"{tid}: campo 'check' vazio ou genérico")
         for cid in test.get("covers_ids", []):
             covered_ids.add(cid)
 
-    orphans = sorted(required_cover_ids - covered_ids)
+    orphans = sorted(required_cover_ids - covered_ids - waived_ids)
     if orphans:
         errors.append(f"IDs órfãos sem cobertura em 'verification_plan': {orphans}")
 
     if errors:
         fail(errors)
 
+    summary_kinds = ", ".join(f"{k}={v}" for k, v in sorted(kind_counts.items()))
     print(
         f"OK: Dossiê '{meta.get('slug', dossier_path.name)}' ({mode}) validado mecanicamente "
-        f"— {len(covered_ids)} rastreamentos verificados."
+        f"— {len(covered_ids)} rastreamentos verificados ({summary_kinds})."
     )
 
 

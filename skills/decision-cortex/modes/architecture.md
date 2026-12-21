@@ -9,6 +9,9 @@ Use para criar novos componentes, integrar múltiplos subsistemas ou mudar front
 4. **Red Team:** ataque o desenho procurando falhas parciais (ex.: HTTP bem-sucedido + rollback de banco), duplicação de efeitos colaterais e concorrência.
 5. **Gate:** rode `verify_dossier.py` até retornar `exit code 0`.
 
+## Diretriz de Verificação por Contratos
+Priorize itens `type_or_static` para contratos entre fronteiras/módulos sempre que o sistema de tipos do projeto permitir, tornando estados inválidos irrepresentáveis. Use `contract_property` para invariantes de domínio e falhas parciais, com `contract_spec` explícito (requires/ensures/totalidade). Aplique tudo com os recursos já presentes no projeto, sem adicionar dependências.
+
 ## Blocos Obrigatórios no JSON
 ```json
 {
