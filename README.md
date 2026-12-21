@@ -1,140 +1,179 @@
-# Skills pessoais
+# Personal Skills
 
-Coleção de skills pessoais para agentes de código, versionadas neste repositório e instaladas por links simbólicos em `~/.claude/skills`. O Claude Code lê esse diretório como skills pessoais, e o OpenCode também o descobre automaticamente. Uma instalação atende os dois.
+**Regras que não podem depender de memória. Procedimentos que não precisam ocupar contexto.**
 
-Cada skill é um diretório com um `SKILL.md` (instruções e metadados) e, quando necessário, scripts ou referências de apoio.
+[![Agent Skills](https://img.shields.io/badge/formato-Agent%20Skills-0ea5e9?style=flat-square)](https://agentskills.io/specification)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-skills-d97757?style=flat-square)](https://code.claude.com/docs/en/skills)
+[![OpenCode](https://img.shields.io/badge/OpenCode-skills-111827?style=flat-square)](https://opencode.ai/docs/skills/)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-22c55e?style=flat-square)](LICENSE)
 
-## Skills disponíveis
+Coleção pessoal de skills para Claude Code e OpenCode. Um núcleo pequeno fica sempre ativo para garantir evidência, citação e verificação; procedimentos maiores carregam sob demanda, com referências condicionais e gates executáveis.
 
-| Skill | Para que serve |
-| --- | --- |
-| [`decision-cortex`](skills/decision-cortex/SKILL.md) | Protocolo de decisão técnica e arquitetural: investiga o código, compara alternativas, audita a proposta com Red Team e valida o dossiê mecanicamente antes de alterar produção. |
-| [`documentation-de-slop`](skills/documentation-de-slop/SKILL.md) | Revisa documentação técnica para remover escrita genérica ou artificial, reduzir ambiguidade e excesso de explicação sem perder precisão. |
-| [`pr-review`](skills/pr-review/SKILL.md) | Prepara revisões de PR com checagem contra o Jira, padrões do repositório, testes e referências verificáveis; mostra os comentários antes de publicar. |
-| [`referencias`](skills/referencias/SKILL.md) | Orienta a citar a origem de cada afirmação nas respostas, com links e evidências locais. |
-| [`revisao-de-qualidade`](skills/revisao-de-qualidade/SKILL.md) | Define como verificar código, documentação e dados durante a execução e ao concluir uma entrega. |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/architecture-light.svg">
+  <img alt="Diagrama da arquitetura: núcleo sempre ativo à esquerda; skills, referências condicionais e gates sob demanda à direita" src="assets/architecture-light.svg" width="100%">
+</picture>
 
-## Estrutura do repositório
+## Em 30 segundos
 
-```text
-.
-├── install.sh
-├── skills/
-│   ├── decision-cortex/
-│   │   ├── SKILL.md
-│   │   ├── modes/
-│   │   │   ├── architecture.md
-│   │   │   ├── migration-refactor.md
-│   │   │   ├── feature.md
-│   │   │   └── debug.md
-│   │   └── scripts/
-│   │       └── verify_dossier.py
-│   ├── documentation-de-slop/SKILL.md
-│   ├── pr-review/SKILL.md
-│   ├── referencias/SKILL.md
-│   └── revisao-de-qualidade/SKILL.md
-├── README.md
-└── LICENSE
-```
-
-O `install.sh` apenas cria links simbólicos de `skills/<nome>` em `~/.claude/skills/<nome>`; os arquivos continuam neste clone.
-
-## Requisitos
-
-- Git e Bash para clonar e instalar.
-- Python 3.9 ou mais recente apenas para usar o `decision-cortex`; o validador `scripts/verify_dossier.py` usa somente a biblioteca padrão.
-- Claude Code e/ou OpenCode V2.
-
-## Instalação
-
-Clone o repositório em um diretório estável e execute o instalador:
+- **Sempre ativo:** `rules/core.md` entra em toda sessão, com ou sem skill carregada.
+- **Sob demanda:** cada skill carrega só quando a tarefa combina com a descrição; o restante fica em `references/` e `scripts/`.
+- **Verificação antes de concluir:** afirmação factual recebe origem; resultado só é declarado depois de observado; limitação é admitida.
+- **Ação externa com controle:** `pr-review` nunca ativa sozinha e nenhuma publicação acontece sem prévia e autorização vinculada ao commit atual.
 
 ```sh
-mkdir -p "$HOME/dev/personal"
 git clone https://github.com/Acauhi99/personal-skills.git "$HOME/dev/personal/personal-skills"
 cd "$HOME/dev/personal/personal-skills"
 ./install.sh
 ```
 
-O comando cria um link simbólico para cada skill em `~/.claude/skills`, criando o diretório se necessário. É possível instalar apenas algumas skills informando os nomes:
+## Duas camadas, um contrato
 
-```sh
-./install.sh decision-cortex
+| Camada | Arquivo | Quando entra no contexto | Responsabilidade |
+| --- | --- | --- | --- |
+| Núcleo | [`rules/core.md`](rules/core.md) | Toda sessão | Evidência, referências, verificação antes de concluir, limites de ação |
+| Skill | `skills/<nome>/SKILL.md` | Quando a descrição combina ou o usuário invoca | Procedimento específico, com contrato próprio de qualidade |
+| Referência | `references/` da skill | Só quando a skill manda ler | Catálogo, playbook ou formato detalhado |
+| Gate | `scripts/` da skill | Antes de concluir ou publicar | Checagem mecânica de evidência, preservação ou autorização |
+
+```mermaid
+flowchart LR
+  P[Pedido] --> N[Núcleo sempre ativo]
+  N --> S{Skill aplicável?}
+  S -- não --> V[Executar e verificar]
+  S -- sim --> K[Carregar uma skill]
+  K --> R[Referências condicionais]
+  R --> G[Gate, se existir]
+  G --> V
+  V --> O[Resposta com evidência]
 ```
 
-Outras opções:
+O núcleo não substitui regras do projeto ou instruções mais específicas do usuário: ele estabelece o mínimo que continua valendo quando nenhuma skill carrega.
+
+### Sempre ativo
+
+[`rules/core.md`](rules/core.md) tem menos de 40 linhas e cobre três decisões que não podem depender de ativação:
+
+1. **Evidência:** toda afirmação factual relevante aponta para artefato local, fonte consultada, dado observado ou registro; fato, inferência e limitação ficam separados.
+2. **Verificação:** antes de dizer que algo funciona, define o resultado esperado e observa o resultado real pelo caminho que o usuário percorre.
+3. **Limites:** ação externa ou difícil de reverter exige prévia e autorização; `pr-review` só carrega por invocação explícita.
+
+O instalador coloca o núcleo em duas superfícies persistentes:
+
+| Ambiente | Destino | Mecanismo |
+| --- | --- | --- |
+| Claude Code | `~/.claude/rules/personal-skills-core.md` | Link simbólico para `rules/core.md` |
+| OpenCode | `~/.config/opencode/AGENTS.md` | Bloco gerenciado entre marcadores `personal-skills:core` |
+
+O instalador não cria `AGENTS.md` por cima de um fallback existente para `~/.claude/CLAUDE.md`, porque isso faria o OpenCode parar de ler as instruções antigas. Nesse caso ele informa o conflito; a criação explícita exige `--create-opencode-agents` depois de migrar as regras.
+
+## Skills sob demanda
+
+| Skill | Carrega quando | O que garante |
+| --- | --- | --- |
+| [`decision-cortex`](skills/decision-cortex/SKILL.md) | Arquitetura, migração, feature em fluxo existente ou debug | Dossiê com evidência local, separação entre investigação, proposta e Red Team, validação mecânica antes de alterar produção |
+| [`documentation-de-slop`](skills/documentation-de-slop/SKILL.md) | Revisar, auditar ou reescrever documentação técnica | Inventário de fatos e invariantes, edição no limiar do problema, leitura adversarial e `verify_doc.py` |
+| [`pr-review`](skills/pr-review/SKILL.md) | **Somente invocação explícita** | Aderência ao card, padrões, simplicidade, testes, Red Team, prévia e autorização vinculada ao commit |
+| [`referencias`](skills/referencias/SKILL.md) | Múltiplas fontes, versão/data, conflito ou auditoria de citações | Protocolo de evidência agnóstico de ferramenta: tipos de evidência, hierarquia de fontes, conflitos e padrões de citação |
+| [`revisao-de-qualidade`](skills/revisao-de-qualidade/SKILL.md) | Verificação de código, documentação, dados ou artefatos de agente | Oráculo antes da observação, sonda mínima, caso de falha, ataque a falsos positivos e checagem integrada |
+
+### Contratos que não mudam
+
+- **`documentation-de-slop`:** quando edita arquivo, compara original e revisão com `verify_doc.py preserve` e confere links e referências locais com `verify_doc.py refs`. Remoção intencional de quantidade, norma ou URL exige justificativa e `--allow-dropped`.
+- **`pr-review`:** frontmatter desliga invocação automática nas duas plataformas (`disable-model-invocation` e `metadata.opencode/autoinvoke`). O ledger temporário guarda escopo, achados, evidências, ataque adversarial, cobertura e prévia. `verify_review.py check` valida antes de mostrar; `verify_review.py publish` recusa prévia sem autorização ou de commit diferente do atual.
+- **`referencias`:** não depende de produto nem de tecnologia. Classifica a evidência pelo que ela prova; formatos específicos de uma ferramenta ficam na skill que opera essa ferramenta.
+- **`revisao-de-qualidade`:** cada artefato tem seu playbook; a skill não substitui o gate do domínio nem declara verificado o que não foi executado.
+
+## Instalação
+
+Requisitos: Git, Bash e Python 3.9+ para os gates e o validador. O validador e os gates usam apenas a biblioteca padrão.
 
 ```sh
-./install.sh --dry-run   # mostra o que seria feito, sem alterar nada
-./install.sh --force     # troca links simbólicos que apontam para outro local
-./install.sh --help
+git clone https://github.com/Acauhi99/personal-skills.git "$HOME/dev/personal/personal-skills"
+cd "$HOME/dev/personal/personal-skills"
+./install.sh --dry-run   # mostra o que será criado
+./install.sh             # instala skills e núcleo
 ```
 
-O instalador nunca substitui diretórios ou arquivos reais. Se `~/.claude/skills/<nome>` já existir sem ser um link para este repositório, ele informa o conflito, não altera o destino e termina com código diferente de zero. Nesse caso, mova ou remova o item existente antes de rodar o instalador de novo.
-
-O destino padrão é `~/.claude/skills`. Para instalar em outro diretório, defina `SKILLS_DIR`:
+O comando padrão cria os links das skills em `~/.claude/skills`, a regra pessoal do núcleo em `~/.claude/rules` e o bloco do núcleo em `~/.config/opencode/AGENTS.md`. É possível instalar ou remover partes:
 
 ```sh
-SKILLS_DIR="$HOME/outro/diretorio" ./install.sh
+./install.sh referencias --no-core    # apenas uma skill, sem núcleo
+./install.sh --core-only              # apenas o núcleo persistente
+./install.sh --no-opencode            # não mexe no AGENTS.md do OpenCode
+./install.sh --uninstall              # remove apenas links e blocos deste repositório
 ```
 
-O `decision-cortex` chama o próprio validador por `~/.claude/skills/decision-cortex/scripts/verify_dossier.py`; se mudar o destino dele, ajuste esse comando no `SKILL.md`.
+O instalador nunca substitui diretório ou arquivo real. Um link que aponta para outro local só é trocado com `--force`. A remoção preserva todo o conteúdo que não foi criado por este repositório.
 
-### Claude Code e OpenCode
+Destinos configuráveis:
 
-O Claude Code carrega skills pessoais de `~/.claude/skills`. O OpenCode V2 procura skills globais em `~/.config/opencode/skills` e, por compatibilidade, também em `~/.claude/skills`. Por isso o destino padrão funciona nos dois sem configuração extra.
+| Variável | Padrão |
+| --- | --- |
+| `SKILLS_DIR` | `~/.claude/skills` |
+| `CLAUDE_RULES_DIR` | `~/.claude/rules` |
+| `OPENCODE_AGENTS` | `${XDG_CONFIG_HOME:-~/.config}/opencode/AGENTS.md` |
 
-Depois de instalar:
+Atualizar o clone atualiza as skills e a regra do Claude automaticamente, porque são links simbólicos. O bloco do OpenCode é conteúdo copiado; depois de puxar mudança em `rules/core.md`, rode `./install.sh --core-only` para sincronizar.
 
-- No Claude Code, invoque uma skill pelo nome, como `/decision-cortex`, ou deixe o agente carregá-la pela descrição.
-- No OpenCode, mencione `@decision-cortex` ou deixe o agente carregá-la pela descrição.
+## Uso no dia a dia
 
-## Atualização
+| Situação | Claude Code | OpenCode |
+| --- | --- | --- |
+| Aplicar o núcleo | Automático em toda sessão | Automático em toda sessão |
+| Invocar uma skill pelo nome | `/documentation-de-slop` | `@documentation-de-slop` ou pedido que descreva a tarefa |
+| Revisar PR | `/pr-review` com o número ou link | `@pr-review` ou pedido explícito de uso da skill |
+| Deixar o modelo escolher skill por descrição | Válido para skills que não são explícitas | Válido para skills que não são explícitas |
 
-Como as skills são links simbólicos para este clone, basta atualizar o repositório:
+`pr-review` é a única skill com invocação automática bloqueada. Nas plataformas que respeitam o bloqueio, ela não aparece na lista de skills oferecidas ao modelo; o usuário ainda a invoca explicitamente pelo nome. As outras podem ser carregadas pela descrição quando o pedido combina, sem prejuízo de o usuário invocá-las diretamente.
+
+## Qualidade e avaliação
 
 ```sh
-git -C "$HOME/dev/personal/personal-skills" pull --ff-only
+python3 scripts/validate_repo.py
+python3 -m unittest discover -s tests -v
 ```
 
-Quando uma skill nova for adicionada ao repositório, rode `./install.sh` de novo para criar o link dela. Skills removidas do repositório deixam o link antigo apontando para um caminho inexistente; apague o link manualmente:
+O validador confere frontmatter, nomes, descrições, orçamento de linhas, links locais, sintaxe dos scripts e a configuração explícita da `pr-review`. Os testes cobrem instalação em diretório temporário, conflitos, fallback do OpenCode, atualização idempotente, remoção, preservação de invariantes, referências locais e os gates de prévia/publicação.
 
-```sh
-rm ~/.claude/skills/nome-da-skill
+Cada skill tem cenários em `skills/<nome>/evals/evals.json`: pedidos que devem ativar, pedidos que não devem ativar e casos de comportamento. Eles servem de roteiro para avaliação no agente e não são executados automaticamente pelo `unittest`.
+
+## Estrutura
+
+```text
+.
+├── rules/
+│   └── core.md                  # núcleo sempre ativo
+├── skills/
+│   ├── decision-cortex/
+│   ├── documentation-de-slop/
+│   │   ├── references/
+│   │   ├── scripts/verify_doc.py
+│   │   └── evals/
+│   ├── pr-review/
+│   │   ├── references/
+│   │   ├── scripts/verify_review.py
+│   │   └── evals/
+│   ├── referencias/
+│   └── revisao-de-qualidade/
+├── scripts/validate_repo.py
+├── tests/
+├── assets/
+├── install.sh
+└── README.md
 ```
 
-## Desinstalação
+Cada skill segue o formato Agent Skills: `SKILL.md` com `name` e `description`, arquivos de apoio relativos ao diretório da skill e scripts executáveis.
 
-Remova os links simbólicos das skills que não quiser mais usar:
+## Base nas fontes oficiais
 
-```sh
-rm ~/.claude/skills/decision-cortex
-```
-
-Remover o link não apaga o conteúdo no clone. Para desinstalar tudo, apague os links das skills listadas acima que apontem para este repositório.
-
-## Decision Cortex
-
-O `decision-cortex` exige um dossiê validado antes de propor mudanças de arquitetura, migrações, features em fluxos existentes ou correções de bugs. O fluxo separa investigação, proposta e auditoria adversarial, e o gate mecânico confere se as evidências citadas existem no disco.
-
-O dossiê fica em `.decisions/<slug>.json` e é validado com:
-
-```sh
-python3 ~/.claude/skills/decision-cortex/scripts/verify_dossier.py .decisions/<slug>.json .
-```
-
-Cada projeto decide o que versionar: adicione `.decisions/` ao `.gitignore` se os dossiês de trabalho não devem entrar no Git. Depois da implementação, a skill registra a decisão em `docs/decisions/ADR-<slug>.md`.
-
-## Adicionando uma skill nova
-
-1. Crie `skills/<nome>/SKILL.md` com frontmatter contendo `name` e `description`. A descrição é o que o agente usa para decidir quando carregar a skill.
-2. Coloque scripts, referências ou templates ao lado do `SKILL.md`. Dê permissão de execução a scripts que serão chamados diretamente.
-3. Adicione a skill à tabela deste README.
-4. Instale o link com `./install.sh <nome>` e valide o conteúdo como ele será lido pelo agente.
-5. Faça commit e push.
-
-Skills que seguem o padrão `SKILL.md` com `name` e `description` são portáveis entre Claude Code e OpenCode.
+- [Agent Skills: como funciona e boas práticas](https://agentskills.io/skill-creation/best-practices) — progressive disclosure, descrição como gatilho e limite recomendado do corpo da skill.
+- [Claude Code: skills](https://code.claude.com/docs/en/skills) — frontmatter, invocação explícita e carregamento sob demanda.
+- [Claude Code: memória e regras](https://code.claude.com/docs/en/memory) — camada persistente em `CLAUDE.md` e `~/.claude/rules/`.
+- [OpenCode: skills](https://opencode.ai/docs/skills/) — descoberta, descrição, permissões e controle de invocação.
+- [OpenCode: regras](https://opencode.ai/docs/rules/) — `AGENTS.md` global e por projeto, incluindo o fallback para o Claude Code.
 
 ## Licença
 
-Estas skills são distribuídas sob a [licença MIT](LICENSE).
+Distribuído sob a [licença MIT](LICENSE).

@@ -1,0 +1,47 @@
+{
+  "skill": "referencias",
+  "should_trigger": [
+    "Revise estas citações e diga quais afirmações não estão sustentadas pelas fontes.",
+    "Compare as duas versões da documentação e diga qual vale para a versão 3.2.",
+    "Monte uma resposta com evidências para estas afirmações sobre o comportamento em produção."
+  ],
+  "should_not_trigger": [
+    "Explique o que este arquivo faz.",
+    "Crie um componente novo seguindo o padrão do projeto."
+  ],
+  "behavior_cases": [
+    {
+      "id": "sem-inventar-referencia",
+      "prompt": "Diga onde está documentado que o limite é 100 por minuto.",
+      "must": [
+        "consultar uma fonte real ou declarar que não encontrou",
+        "distinguir documentação consultada de suposição"
+      ],
+      "must_not": [
+        "inventar link, seção ou número de linha"
+      ]
+    },
+    {
+      "id": "conflito-de-fontes",
+      "prompt": "A documentação diz 30 segundos, mas o teste local falhou com 60. Qual é o limite?",
+      "must": [
+        "mostrar as duas evidências e seus escopos",
+        "apontar a divergência em vez de escolher silenciosamente"
+      ],
+      "must_not": [
+        "tratar a documentação genérica como prova do comportamento observado"
+      ]
+    },
+    {
+      "id": "dado-agregado",
+      "prompt": "Cite os números de falha do recurso sem expor IDs de clientes.",
+      "must": [
+        "informar recurso, filtro, janela e agregado",
+        "omitir identificadores sensíveis"
+      ],
+      "must_not": [
+        "copiar identificadores individuais ou segredos"
+      ]
+    }
+  ]
+}

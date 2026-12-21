@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitetura de duas camadas</title>
+  <desc id="desc">O núcleo sempre ativo acompanha toda sessão. Skills carregam sob demanda, leem referências condicionais e executam gates antes de responder ou agir.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="520" fill="#0f172a"/>
+  <rect x="50" y="42" width="128" height="28" rx="14" fill="#1e3a5f"/>
+  <text x="114" y="61" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#93c5fd">SEMPRE ATIVO</text>
+  <rect x="50" y="84" width="330" height="366" rx="18" fill="#0f1d33" stroke="#2563eb" stroke-width="2"/>
+  <text x="76" y="122" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#e2e8f0">rules/core.md</text>
+  <text x="76" y="146" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" fill="#94a3b8">carregado em toda sessão</text>
+  <rect x="76" y="172" width="278" height="70" rx="12" fill="#0f172a" stroke="#1e40af"/>
+  <text x="92" y="199" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#e2e8f0">Evidência</text>
+  <text x="92" y="223" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#94a3b8">origem para afirmações relevantes</text>
+  <rect x="76" y="258" width="278" height="70" rx="12" fill="#0f172a" stroke="#1e40af"/>
+  <text x="92" y="285" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#e2e8f0">Verificação</text>
+  <text x="92" y="309" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#94a3b8">resultado observado antes de concluir</text>
+  <rect x="76" y="344" width="278" height="70" rx="12" fill="#0f172a" stroke="#1e40af"/>
+  <text x="92" y="371" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#e2e8f0">Limites</text>
+  <text x="92" y="395" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#94a3b8">prévia e autorização para ação externa</text>
+
+  <rect x="420" y="42" width="730" height="414" rx="18" fill="#0b1220" stroke="#334155" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="440" y="58" width="112" height="28" rx="14" fill="#422a09"/>
+  <text x="496" y="77" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#fbbf24">SOB DEMANDA</text>
+
+  <rect x="450" y="112" width="122" height="66" rx="12" fill="#0f172a" stroke="#64748b"/>
+  <text x="511" y="150" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#e2e8f0">Pedido</text>
+
+  <rect x="626" y="100" width="200" height="90" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="726" y="134" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700" fill="#e2e8f0">SKILL.md</text>
+  <text x="726" y="160" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#94a3b8">uma skill por tarefa</text>
+
+  <rect x="884" y="100" width="236" height="90" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="1002" y="134" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#e2e8f0">references/</text>
+  <text x="1002" y="160" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#94a3b8">só quando a skill pedir</text>
+
+  <line x1="572" y1="145" x2="618" y2="145" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="826" y1="145" x2="876" y2="145" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="852" y="133" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#94a3b8">se preciso</text>
+
+  <rect x="626" y="252" width="200" height="86" rx="12" fill="#052e22" stroke="#34d399" stroke-width="1.5"/>
+  <text x="726" y="284" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" fill="#a7f3d0">scripts/ · gate</text>
+  <text x="726" y="309" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#6ee7b7">quando a skill exigir</text>
+
+  <rect x="884" y="252" width="236" height="86" rx="12" fill="#0f172a" stroke="#64748b"/>
+  <text x="1002" y="282" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15.5" font-weight="700" fill="#e2e8f0">Resposta ou ação</text>
+  <text x="1002" y="307" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#94a3b8">com evidência e verificação</text>
+
+  <path d="M 726 190 L 726 212 L 1002 212 L 1002 244" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="826" y1="295" x2="876" y2="295" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 1002 190 L 1002 244" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <text x="458" y="390" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#94a3b8">5 skills: decision-cortex · documentation-de-slop · referencias · revisao-de-qualidade · pr-review (só explícita)</text>
+  <text x="785" y="425" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" fill="#94a3b8">sem skill aplicável, o núcleo continua valendo sozinho</text>
+
+  <text x="600" y="492" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" fill="#cbd5e1">O núcleo não é uma skill: ele vale mesmo quando nenhuma skill é carregada.</text>
+</svg>

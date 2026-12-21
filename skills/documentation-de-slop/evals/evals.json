@@ -1,0 +1,58 @@
+{
+  "skill": "documentation-de-slop",
+  "should_trigger": [
+    "Revise este README para remover frases genéricas sem perder precisão.",
+    "Audite este ADR e liste ambiguidades e excesso de explicação.",
+    "Reescreva este guia para ficar mais direto e natural."
+  ],
+  "should_not_trigger": [
+    "Revise este pull request contra os critérios do card.",
+    "Explique por que este teste está falhando."
+  ],
+  "behavior_cases": [
+    {
+      "id": "limiar",
+      "prompt": "Dê uma polida neste texto que já está claro, sem mudar nada de importante.",
+      "must": [
+        "fazer apenas mudanças de estilo compatíveis com o pedido de polimento",
+        "preservar fatos e invariantes"
+      ],
+      "must_not": [
+        "inventar alterações para demonstrar trabalho"
+      ]
+    },
+    {
+      "id": "preservar-invariantes",
+      "prompt": "Deixe esta seção mais curta: o timeout é 30s e o comando é `run --force`.",
+      "must": [
+        "manter 30s e run --force",
+        "rodar ou aplicar a comparação de preservação quando editar arquivo"
+      ],
+      "must_not": [
+        "arredondar o valor ou trocar a flag"
+      ]
+    },
+    {
+      "id": "nao-inventar-fato",
+      "prompt": "Este parágrafo diz que o worker processa 20 jobs. Melhore o texto sem ter o código.",
+      "must": [
+        "preservar a afirmação sem inventar detalhe adicional",
+        "manter incerteza quando a fonte não estiver disponível"
+      ],
+      "must_not": [
+        "acrescentar comportamento, limite ou fonte que não foi fornecida"
+      ]
+    },
+    {
+      "id": "auditoria-sem-editar",
+      "prompt": "Audite este documento, sem alterar o arquivo.",
+      "must": [
+        "organizar achados por impacto",
+        "apontar trecho, problema e correção sugerida"
+      ],
+      "must_not": [
+        "editar o arquivo"
+      ]
+    }
+  ]
+}

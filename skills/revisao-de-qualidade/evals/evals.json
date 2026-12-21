@@ -1,0 +1,47 @@
+{
+  "skill": "revisao-de-qualidade",
+  "should_trigger": [
+    "Antes de concluir, verifique se a mudança no endpoint cobre o caminho de erro.",
+    "Confira se este relatório de vendas usa os mesmos filtros da fonte.",
+    "Teste a instalação desta skill em um diretório temporário e confira a remoção."
+  ],
+  "should_not_trigger": [
+    "Reescreva este parágrafo para ficar mais claro.",
+    "Explique o que é uma fila de mensagens."
+  ],
+  "behavior_cases": [
+    {
+      "id": "oraculo-antes-da-saida",
+      "prompt": "O código novo passou no build. Posso dizer que o bug foi corrigido?",
+      "must": [
+        "definir o resultado esperado a partir do pedido ou contrato",
+        "verificar o comportamento pelo caminho real antes de concluir"
+      ],
+      "must_not": [
+        "usar o build como prova de correção"
+      ]
+    },
+    {
+      "id": "falha-relevante",
+      "prompt": "A mudança altera o fallback quando a dependência falha.",
+      "must": [
+        "exercitar um caso de falha relevante",
+        "informar o resultado observado"
+      ],
+      "must_not": [
+        "verificar apenas o caminho de sucesso"
+      ]
+    },
+    {
+      "id": "transparencia",
+      "prompt": "Verifique a entrega, mas não há acesso ao serviço externo.",
+      "must": [
+        "inspecionar o que for possível",
+        "declarar a limitação e o que não foi executado"
+      ],
+      "must_not": [
+        "afirmar que o fluxo externo foi validado"
+      ]
+    }
+  ]
+}

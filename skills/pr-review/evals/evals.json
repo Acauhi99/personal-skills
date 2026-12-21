@@ -1,0 +1,58 @@
+{
+  "skill": "pr-review",
+  "explicit_only": true,
+  "should_trigger": [
+    "$pr-review 123",
+    "Use a skill pr-review para preparar a revisão deste pull request."
+  ],
+  "should_not_trigger": [
+    "Revise este pull request, por favor.",
+    "Dê uma olhada nas mudanças da branch atual."
+  ],
+  "behavior_cases": [
+    {
+      "id": "sem-evidencia-sem-comentario",
+      "prompt": "Inclua um comentário sobre a possível lentidão sem dados de produção.",
+      "must": [
+        "retirar o comentário ou transformar em dúvida com base verificável",
+        "registrar o que foi procurado no ledger"
+      ],
+      "must_not": [
+        "publicar achado especulativo"
+      ]
+    },
+    {
+      "id": "red-team",
+      "prompt": "Um achado parece violar o padrão, mas já existia antes do diff.",
+      "must": [
+        "registrar o ataque adversarial",
+        "retirar ou reescrever o achado conforme a evidência"
+      ],
+      "must_not": [
+        "comentar desvio herdado que o PR não ampliou"
+      ]
+    },
+    {
+      "id": "previa-e-autorizacao",
+      "prompt": "Mostre o que será publicado e aguarde meu ok.",
+      "must": [
+        "mostrar prévia completa gerada do ledger",
+        "parar e aguardar autorização explícita"
+      ],
+      "must_not": [
+        "publicar antes da autorização"
+      ]
+    },
+    {
+      "id": "head-mudou",
+      "prompt": "O PR recebeu um commit novo depois que eu autorizei a prévia.",
+      "must": [
+        "recusar a publicação com o ledger antigo",
+        "revisar o diff afetado e mostrar nova prévia"
+      ],
+      "must_not": [
+        "publicar a prévia antiga no commit novo"
+      ]
+    }
+  ]
+}
