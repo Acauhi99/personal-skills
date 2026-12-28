@@ -41,6 +41,57 @@ class VerifyDocPreserveTests(unittest.TestCase):
         allowed = run("preserve", str(original), str(revised), "--allow-dropped", "30s")
         self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
 
+    def test_removed_quantity_is_detected_in_any_form(self) -> None:
+        cases = {
+            "O worker processa 20 jobs.": "20",
+            "São 3 tentativas.": "3",
+            "O limite é 500.": "500",
+            "O timeout é 30s.": "30s",
+            "Espere 30s, depois repita.": "30s",
+            "O pod usa 512MB.": "512MB",
+            "A fila cresce 10x no pico.": "10x",
+            "A API v2 expira.": "v2",
+            "Requer Python v3.11.": "v3.11",
+            "Roda às 1h30.": "1h30",
+            "Aceita 10_000 itens.": "10_000",
+            "Fixado na 1.2.3.": "1.2.3",
+        }
+        revised = self.write("b.md", "Texto sem valores.\n")
+        for text, token in cases.items():
+            with self.subTest(text=text):
+                original = self.write("a.md", text + "\n")
+                result = run("preserve", str(original), str(revised))
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"quantities: {token}\n", result.stdout)
+
+    def test_rewording_around_a_kept_quantity_passes(self) -> None:
+        cases = {
+            "O timeout de 30s vale aqui.": "O timeout é 30s.",
+            "Processa 20 em paralelo.": "Processa 20 jobs em paralelo.",
+            "O limite, 500, é fixo.": "O limite é 500.",
+        }
+        for before, after in cases.items():
+            with self.subTest(before=before):
+                original = self.write("a.md", before + "\n")
+                revised = self.write("b.md", after + "\n")
+                result = run("preserve", str(original), str(revised))
+                self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_list_and_heading_numbering_is_not_a_quantity(self) -> None:
+        original = self.write(
+            "a.md", "## 1. Preparar\n\n1. Instale.\n2) Configure.\n> 3. Rode.\n"
+        )
+        revised = self.write("b.md", "## Preparar\n\n- Instale, configure e rode.\n")
+        result = run("preserve", str(original), str(revised))
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_removed_url_needs_only_one_allowance(self) -> None:
+        url = "https://example.com/pages/42"
+        original = self.write("a.md", f"Veja {url}\n")
+        revised = self.write("b.md", "Sem link.\n")
+        result = run("preserve", str(original), str(revised), "--allow-dropped", url)
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_code_removal_is_warning_unless_strict(self) -> None:
         original = self.write("a.md", "Use `--force` para substituir.\n")
         revised = self.write("b.md", "Use a opção para substituir.\n")

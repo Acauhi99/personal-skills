@@ -22,13 +22,18 @@ NORMATIVE_RE = re.compile(
     r"|(?<![A-Za-zÀ-ÿ])(?:não deve|deve|obrigatório|proibido)(?![A-Za-zÀ-ÿ])",
     re.IGNORECASE,
 )
+# Qualquer número conta, com sufixo colado (512MB, 10x, 1h30) ou unidade separada (30 s).
+# A pontuação da frase não faz parte do número: "500." é a quantidade 500.
 QUANTITY_RE = re.compile(
     r"(?<![\w.,])"
     r"(?:\d{4}-\d{2}-\d{2}"
-    r"|v?\d+\.\d+(?:\.\d+)+"
-    r"|\d+(?:[.,]\d+)*(?:\s?(?:%|ms|s|min|h|d|w|kb|mb|gb|tb|px|rem|em|rps|req/s))"
-    r"|\d+(?:[.,]\d+)*\b)"
-    r"(?![\w.,])"
+    r"|[vV]?\d+(?:[.,]\d+)*"
+    r"(?:\s?(?:%|(?i:ms|s|min|h|d|w|kb|mb|gb|tb|rps|req/s)(?!\w))|\w*))"
+    r"(?!\w|[.,]\d)"
+)
+# Numeração de lista ordenada e de título é estrutura, não quantidade.
+NUMBERING_RE = re.compile(
+    r"^([ \t]*(?:>[ \t]*)*(?:#{1,6}[ \t]+)?)\d{1,2}[.)](?=[ \t])", re.MULTILINE
 )
 PATH_REF_RE = re.compile(
     r"(?<![\w/])((?:~|\.{0,2}/)?(?:[\w.-]+/)*[\w.-]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?"
@@ -36,17 +41,9 @@ PATH_REF_RE = re.compile(
 
 
 def _quantities(text: str) -> set[str]:
-    found: set[str] = set()
-    for match in QUANTITY_RE.finditer(text):
-        token = match.group(0).strip()
-        digits = re.sub(r"\D", "", token)
-        if token.startswith(("v", "V")) or "." in token or "-" in token or len(token) > 2:
-            found.add(token)
-        elif any(ch.isalpha() or ch == "%" for ch in token):
-            found.add(token)
-        elif len(digits) >= 3:
-            found.add(token)
-    return found
+    # URLs já são uma categoria própria; seus números não contam de novo.
+    prose = NUMBERING_RE.sub(r"\1", URL_RE.sub(" ", text))
+    return {match.group(0) for match in QUANTITY_RE.finditer(prose)}
 
 
 def extract_invariants(text: str) -> dict[str, set[str]]:
